@@ -1,3 +1,94 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>PEACE PUNCH</title><style>*{box-sizing:border-box}body{margin:0;background:#101c32;color:white;font:bold 16px system-ui;text-align:center}main{max-width:650px;margin:auto}canvas{width:100%;height:auto;touch-action:none;display:block}button{padding:14px 32px;border:0;border-radius:30px;background:#ffdc55;font:bold 20px system-ui;color:#172039}p{margin:8px}h1{margin:10px;color:#ffdc55}</style><main><h1>PEACE PUNCH ☮</h1><p>ミサイルをタップして花に変えよう！</p><canvas id="c" width="480" height="560"></canvas><button id="b">START</button><p>世界の人が笑顔になるゲーム — SUI-GAMES</p></main><script>
-const c=document.querySelector('canvas'),g=c.getContext('2d'),b=document.querySelector('button');let stage=1,hits=0,items=[],flowers=[],mode='title',last=0,spawn=0,ac,winAt=0;const colors=['#ff79ad','#ffd34e','#a9ef75','#b8a1ff'];function tone(f,d=.15){if(!ac)return;let o=ac.createOscillator(),a=ac.createGain();o.frequency.value=f;a.gain.setValueAtTime(.09,ac.currentTime);a.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(a);a.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}function start(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();stage=1;hits=0;items=[];flowers=[];mode='play';spawn=0;b.hidden=true}b.onclick=start;function txt(t,x,y,s=24,col='white'){g.fillStyle=col;g.font='bold '+s+'px system-ui';g.textAlign='center';g.fillText(t,x,y)}function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h)}function face(){g.save();g.translate(240,100);rect(-58,28,116,65,'#252d40');g.fillStyle='#e8bfa2';g.beginPath();g.ellipse(0,0,37,46,0,0,7);g.fill();g.fillStyle='#b5a18d';g.beginPath();g.ellipse(0,-32,33,13,0,Math.PI,7);g.fill();rect(-23,-9,13,4,'#333');rect(10,-9,13,4,'#333');rect(-12,20,24,3,'#754b45');txt('プーチン（風刺キャラクター）',0,115,15);g.restore()}function bloom(x,y){for(let i=0;i<8;i++)flowers.push({x,y,vx:(Math.random()-.5)*180,vy:-30-Math.random()*130,t:1.4,col:colors[i%4]});tone(520+hits*22)}function advance(){if(hits===10){items=[];hits=0;if(stage<3){stage++;spawn=0;mode='break';setTimeout(()=>{if(mode==='break')mode='play'},1300)}else{mode='tanks';items=Array.from({length:7},(_,i)=>({x:48+(i%4)*125,y:290+Math.floor(i/4)*105,tank:true}));}}}c.addEventListener('pointerdown',e=>{let r=c.getBoundingClientRect(),x=(e.clientX-r.left)*480/r.width,y=(e.clientY-r.top)*560/r.height;if(mode!=='play'&&mode!=='tanks')return;let i=items.findIndex(m=>Math.hypot(x-m.x,y-m.y)<(m.tank?55:46));if(i<0)return;let m=items.splice(i,1)[0];bloom(m.x,m.y);if(mode==='play'){hits++;advance()}else if(!items.length){mode='win';winAt=performance.now();[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.5),i*170));b.textContent='もう一度';b.hidden=false}});function draw(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;let sky=g.createLinearGradient(0,0,0,560);sky.addColorStop(0,'#18294b');sky.addColorStop(1,'#6da5be');g.fillStyle=sky;g.fillRect(0,0,480,560);rect(0,505,480,55,'#527e51');for(let i=0;i<12;i++){let x=i*43;rect(x,470+(i%3)*12,32,35,'#3a5260')}if(mode==='title'){face();txt('戦争を花に変えよう',240,270,30);txt('全3ステージ・30発',240,320);txt('最後はみんなで世界平和！',240,365,20)}else if(mode==='play'||mode==='break'||mode==='tanks'){face();txt('STAGE '+stage+'   '+(mode==='tanks'?'最後の7台':hits+' / 10'),240,28,24,'#ffdf67');if(mode==='break')txt('STAGE '+stage,240,340,45);if(mode==='play'){spawn-=dt;if(spawn<=0&&items.length<4){items.push({x:45+Math.random()*390,y:245,v:65+stage*35});spawn=.65}for(let m of items)m.y+=m.v*dt;items=items.filter(m=>m.y<550)}for(let m of items){if(m.tank){txt('🚜',m.x,m.y,48);rect(m.x-28,m.y-12,56,12,'#65774b');rect(m.x-5,m.y-24,35,7,'#65774b')}else{g.save();g.translate(m.x,m.y);g.rotate(Math.PI*.75);txt('🚀',0,12,42);g.restore()}}if(mode==='tanks')txt('戦車を花に変えよう！',240,245,22)}else if(mode==='win'){txt('WORLD PEACE!!',240,125,40,'#ffdf67');txt('世界に平和を！',240,180,28);txt('🌸 🌍 🌸',240,315,70);for(let i=0;i<80;i++){let x=(i*73)%480,y=((t-winAt)*(.035+i%4*.018)+i*47)%560;rect(x,y,6,10,colors[i%4])}txt('🎊',240,245,64)}for(let p of flowers){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=100*dt;p.t-=dt;g.globalAlpha=Math.max(0,Math.min(1,p.t));txt('✿',p.x,p.y,32,p.col)}g.globalAlpha=1;flowers=flowers.filter(p=>p.t>0);requestAnimationFrame(draw)}requestAnimationFrame(draw);
-</script></html>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PEACE PUNCH</title>
+<style>
+body{margin:0;background:#172f39;font-family:system-ui}
+main{max-width:480px;margin:auto}
+button{cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<div style="background:#172f39;color:white;border-radius:16px;overflow:hidden;text-align:center;font-family:system-ui">
+<div style="font-size:28px;font-weight:950;letter-spacing:3px;padding:12px 0 2px">PEACE PUNCH</div>
+<div style="font-size:10px;letter-spacing:2px;color:#b7e8a9">MAKE FLOWERS, NOT WAR.</div>
+<div style="display:flex;justify-content:space-between;padding:12px;font-size:13px;font-weight:bold"><span id="s7">STAGE 1/3</span><span id="n7">🌸 0/10</span><span id="l7">❤️❤️❤️</span></div>
+<div style="height:5px;background:#ffffff22"><div id="bar7" style="height:100%;background:#91ed72;width:0%"></div></div>
+<div style="position:relative;max-width:480px;margin:auto">
+<canvas id="c7" width="360" height="400" style="width:100%;display:block;touch-action:none"></canvas>
+<div id="menu7" style="position:absolute;inset:0;background:#102733bb;display:flex;align-items:center;justify-content:center">
+<div style="width:83%;box-sizing:border-box;background:#fff9e9;color:#244437;padding:20px;border-radius:20px">
+<div id="em7" style="font-size:45px">✊🌻</div>
+<h2 id="title7" style="margin:8px 0">SAVE THE WORLD!</h2>
+<div id="info7"><div style="display:flex;gap:8px;margin:14px 0"><div style="flex:1;background:#dcefd4;padding:12px 2px;border-radius:10px"><div style="font-size:26px">🚀→🌸</div><b style="color:#247544">✓ TAP!</b></div><div style="flex:1;background:#f4d9d9;padding:12px 2px;border-radius:10px"><div style="font-size:26px">💣☠️</div><b style="color:#b62e38">✕ DON'T TAP!</b></div></div><p>3ステージで世界を救え！</p></div>
+<button id="start7" style="background:#288b51;color:white;border:0;border-radius:30px;padding:14px 40px;font-size:20px;font-weight:bold">START</button>
+</div></div>
+<button id="again7" style="display:none;position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#fff9e9;color:#24583a;border:0;border-radius:24px;padding:12px 28px;font-size:17px;font-weight:900;white-space:nowrap">PLAY AGAIN</button>
+</div>
+<div style="padding:10px;display:flex;align-items:center;justify-content:space-around;font-size:12px"><span>🚀 TAP!</span><span style="color:#ffb5b5">☠ DON'T TAP!</span><button id="mute7" style="background:#ffffff15;border:1px solid #ffffff44;color:white;border-radius:8px;padding:5px 9px">🔊 ON</button></div>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),c=$('c7'),g=c.getContext('2d');
+let stage=1,score=0,life=3,mode='ready',items=[],flowers=[],particles=[],hits=[],prev=0,wait=0,clock=0,shake=0,ac=null,muted=false,buffers={};
+const colors=['#ff5e91','#ffdc45','#bf8dff','#ff9952','#fff9e9','#50d8d0'];
+const speed=[100,150,200],interval=[.76,.59,.43];
+function initAudio(){try{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();const sr=ac.sampleRate;
+function make(name,d,fn){let b=ac.createBuffer(1,Math.floor(sr*d),sr),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=fn(i/sr);buffers[name]=b}
+make('hit',.19,t=>.35*Math.exp(-t*25)*(Math.random()*2-1)+.18*Math.sin(6.283*(210*t+1300*t*t))*Math.exp(-t*12));
+make('bad',.28,t=>.25*Math.sin(6.283*105*t)*Math.exp(-t*5));
+make('boom',.65,t=>.4*(Math.random()*2-1)*Math.exp(-t*8)+.25*Math.sin(6.283*(90*t-30*t*t))*Math.exp(-t*6));
+make('win',1.2,t=>{let ns=[262,330,392,523,659,784],k=Math.min(5,Math.floor(t/.16)),u=t-k*.16;return .16*Math.sin(6.283*ns[k]*u)*Math.exp(-u*7)*Math.min(1,u*150)});
+make('party',2.5,t=>{let ns=[523,523,523,698,587,659,784,1047],times=[0,.14,.28,.42,.8,.94,1.08,1.25],k=0;for(let i=0;i<times.length;i++)if(t>=times[i])k=i;let u=t-times[k],f=ns[k],env=Math.min(1,u*100)*Math.exp(-u*(k===7?2:9));return .17*env*(Math.sin(6.283*f*u)+.35*Math.sin(12.566*f*u)+.15*Math.sin(18.85*f*u))});
+}if(ac.state==='suspended')ac.resume().catch(()=>{})}catch(e){}}
+function sound(name){if(muted||!ac||!buffers[name]||ac.state!=='running')return;try{let s=ac.createBufferSource();s.buffer=buffers[name];s.connect(ac.destination);s.start()}catch(e){}}
+function circle(x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,6.283);g.fill()}
+function word(s,x,y,z,col){g.font='bold '+z+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=col;g.fillText(s,x,y)}
+function flower(x,y,r,col){g.fillStyle='#328d48';g.fillRect(x-2,y,4,r*2);for(let i=0;i<6;i++){let a=i*Math.PI/3;circle(x+Math.cos(a)*r*.75,y+Math.sin(a)*r*.75,r*.6,col)}circle(x,y,r*.45,'#e5a52a')}
+function lanes(){let n=stage*2+1;return Array.from({length:n},(_,i)=>32+i*296/(n-1))}
+function tank(x){let w=Math.min(65,290/(stage*2+1));g.fillStyle='#263a31';g.fillRect(x-w/2,96,w,20);g.fillStyle='#667e48';g.fillRect(x-w*.42,81,w*.84,17);g.fillRect(x-w*.25,70,w*.5,14);g.fillRect(x-4,84,8,35);for(let i=-2;i<=2;i++)circle(x+i*w/6,106,3,'#9ba985')}
+function rocket(m){g.save();g.translate(m.x,m.y);if(m.bomb){circle(0,0,18,'#22212a');g.strokeStyle='#ff4949';g.lineWidth=3;g.beginPath();g.arc(0,0,18,0,6.283);g.stroke();word('☠',0,0,26,'white');circle(10,-20,4,'#ffb934')}else{let r=m.big?1.45:1;g.scale(r,r);g.fillStyle='#ffad35';g.beginPath();g.moveTo(-5,-12);g.lineTo(0,-27);g.lineTo(5,-12);g.fill();g.fillStyle='#e9eff1';g.fillRect(-7,-13,14,26);g.fillStyle='#d94545';g.beginPath();g.moveTo(-7,13);g.lineTo(0,24);g.lineTo(7,13);g.fill();circle(0,-3,4,'#55b4e1')}g.restore();if(m.big)word('FINAL',m.x,m.y-38,10,'#5b3024')}
+function burst(x,y,count,power,party=false){for(let i=0;i<count;i++){let a=Math.random()*6.283,v=30+Math.random()*power;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,t:party?3+Math.random()*2:1.2+Math.random()*.4,col:colors[i%6],party})}if(particles.length>180)particles.splice(0,particles.length-180)}
+function hud(){$('s7').textContent='STAGE '+stage+'/3';$('n7').textContent='🌸 '+score+'/10';$('l7').textContent='❤️'.repeat(life)+'🖤'.repeat(3-life);$('bar7').style.width=((stage-1)*10+score)/30*100+'%'}
+function lose(){mode='lost';items=[];$('em7').textContent='💣';$('title7').textContent='GAME OVER';$('info7').textContent='STAGE '+stage+' — もう一度挑戦！';$('start7').textContent='PLAY AGAIN';$('menu7').style.display='flex'}
+function damage(){life=Math.max(0,life-1);shake=.25;sound('bad');hud();if(!life)lose()}
+function clear(){mode='clear';clock=0;items=[];shake=.35;sound('boom');lanes().forEach(x=>burst(x,105,22,210));for(let i=0;i<42;i++)flowers.push({x:Math.random()*360,y:150+Math.random()*220,col:colors[i%6]})}
+function general(peace){g.fillStyle='#43593e';g.fillRect(158,35,44,28);circle(180,23,18,'#e8b999');circle(174,23,2,'#302b28');circle(186,23,2,'#302b28');word(peace?'☺':'—',180,32,15,'#47352a');g.fillStyle='#ffd04b';for(let i=0;i<4;i++)g.fillRect(163+i*9,45,4,7);word('GENERAL BOOM',180,66,10,'#233a30')}
+function celebration(){let a=Math.min(1,Math.max(0,(clock-.7)/.55));g.fillStyle='#78d0f2';g.fillRect(0,0,360,400);g.fillStyle='#8aca6a';g.fillRect(0,235,360,165);for(const f of flowers)flower(f.x,f.y+35,8,f.col);
+g.fillStyle='#496d43';g.fillRect(142,155,76,82);for(let i=0;i<4;i++){circle(158+i*14,179,5,'#ffdc45')}
+circle(180,130,43,'#edc3a2');circle(165,135,4,'#342b28');circle(195,135,4,'#342b28');g.strokeStyle='#653c30';g.lineWidth=4;g.beginPath();g.arc(180,144,13,0,Math.PI);g.stroke();
+g.save();g.translate(180-38*a,111-32*a);g.rotate(-a*.8);g.fillStyle='#edc3a2';g.beginPath();g.arc(0,0,43,Math.PI,Math.PI*1.5);g.lineTo(0,0);g.closePath();g.fill();g.restore();
+g.save();g.translate(180+38*a,111-32*a);g.rotate(a*.8);g.fillStyle='#edc3a2';g.beginPath();g.arc(0,0,43,Math.PI*1.5,Math.PI*2);g.lineTo(0,0);g.closePath();g.fill();g.restore();
+if(a>0){word('🌻',180,86,Math.max(1,52*a),'white');word('🌷',145,91,Math.max(1,32*a),'white');word('🌸',215,91,Math.max(1,32*a),'white')}
+word('👏',125+Math.sin(clock*14)*7,205,35,'white');word('👏',235-Math.sin(clock*14)*7,205,35,'white');
+if(clock>1.3){let y=245+Math.min(1,(clock-1.3)*2)*22;g.fillStyle='#fff7d9';g.fillRect(25,y,310,69);g.fillStyle='#e9b940';g.fillRect(25,y,310,5);g.fillRect(25,y+64,310,5);word('WORLD PEACE!!',180,y+25,29,'#22643d');word('MAKE FLOWERS, NOT WAR',180,y+48,12,'#22643d')}
+word('🕊️',45,55,34,'white');word('🕊️',315,55,34,'white');
+}
+function draw(){let peace=mode==='clear'||mode==='won';g.save();if(shake>0)g.translate(Math.sin(shake*100)*4,Math.cos(shake*120)*3);
+if(peace&&stage===3&&clock>.7){celebration()}else{
+g.fillStyle=peace?'#78d0f2':['#a4bbc5','#aaa5b5','#8c94a6'][stage-1];g.fillRect(-8,-8,376,416);g.fillStyle=peace?'#8aca6a':'#a7aa91';g.fillRect(-8,118,376,290);general(peace);
+for(const f of flowers)flower(f.x,f.y,8,f.col);
+lanes().forEach((x,i)=>{if(peace)flower(x,102,Math.min(25,3+clock*55),colors[i%6]);else tank(x)});
+items.forEach(rocket);for(const h of hits)word('✊',h.x,h.y,44,'white');
+if(peace){if(clock<.4){g.strokeStyle='#ffe77d';g.lineWidth=5;for(const x of lanes()){g.beginPath();g.arc(x,105,8+clock*125,0,6.283);g.stroke()}}word('STAGE '+stage+' CLEAR!',180,210,29,'#205b36');word('🌻',180,265,48,'white')}}
+for(const p of particles){if(p.party){g.save();g.translate(p.x,p.y);g.rotate(p.t*4);g.fillStyle=p.col;g.fillRect(-4,-2,8,4);g.restore()}else circle(p.x,p.y,3,p.col)}
+g.restore()}
+function frame(t){let dt=Math.min(.045,(t-prev)/1000||0);prev=t;shake=Math.max(0,shake-dt);
+if(mode==='play'){wait-=dt;if(wait<=0){let pending=items.filter(m=>!m.bomb).length;if(score+pending<10){let pos=lanes(),x=pos[Math.floor(Math.random()*pos.length)],big=score===9&&pending===0;items.push({x,y:138,bomb:false,big,v:speed[stage-1]});if(stage>1&&!big&&Math.random()<(stage===2?.35:.7)){let choices=pos.filter(p=>Math.abs(p-x)>65),bx=choices[Math.floor(Math.random()*choices.length)];if(bx!==undefined)items.push({x:bx,y:138,bomb:true,v:speed[stage-1]})}}wait=interval[stage-1]}
+for(let i=items.length-1;i>=0;i--){let m=items[i];m.y+=m.v*dt;if(m.y>395){items.splice(i,1);if(!m.bomb){damage();if(mode!=='play')break}}}}
+if(mode==='clear'){let old=clock;clock+=dt;if(stage===3){if(old<.75&&clock>=.75){sound('party');burst(180,90,150,190,true)}if(clock>4){mode='won';$('again7').style.display='block'}}else{if(old<.5&&clock>=.5)sound('win');if(clock>2.1){stage++;score=0;items=[];flowers=[];particles=[];hits=[];wait=.3;mode='play';hud()}}}
+if(mode==='won')clock+=dt;
+for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=90*dt;p.t-=dt}particles=particles.filter(p=>p.t>0);
+for(const h of hits)h.t-=dt;hits=hits.filter(h=>h.t>0);draw();requestAnimationFrame(frame)}
+c.addEventListener('pointerdown',e=>{if(mode!=='play')return;e.preventDefault();let b=c.getBoundingClientRect(),x=(e.clientX-b.left)*360/b.width,y=(e.clientY-b.top)*400/b.height,k=-1,d=35;for(let i=0;i<items.length;i++){let q=Math.hypot(x-items[i].x,y-items[i].y);if(q<d){d=q;k=i}}if(k<0)return;let m=items.splice(k,1)[0];if(m.bomb){damage();return}score++;flowers.push({x:m.x,y:Math.min(375,m.y),col:colors[score%6]});hits.push({x:m.x,y:m.y,t:.28});burst(m.x,m.y,8,100);sound('hit');hud();if(score===10)clear()});
+function start(){initAudio();stage=1;score=0;life=3;mode='play';items=[];flowers=[];particles=[];hits=[];wait=.25;clock=0;shake=0;hud();$('menu7').style.display='none';$('again7').style.display='none'}
+$('start7').onclick=start;$('again7').onclick=start;$('mute7').onclick=()=>{muted=!muted;$('mute7').textContent=muted?'🔇 OFF':'🔊 ON';if(!muted)initAudio()};
+hud();draw();requestAnimationFrame(frame);
+})();
+</script>
+</main>
+</body>
+</html>
